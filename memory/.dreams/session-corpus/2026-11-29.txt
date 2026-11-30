@@ -1,0 +1,1 @@
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L2514] Assistant: Резервное копирование завершено: workspace закоммичен (`3a138bb`) и запушен в origin/master (синхронизирован), конфиг сохранён в `~/.openclaw/backups/openclaw-2026-11-29.json`. Ошибок нет.
