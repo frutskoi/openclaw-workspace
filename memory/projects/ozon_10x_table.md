@@ -23,9 +23,23 @@
 - Compat-слой KEYSQUERY/BY_SKUS/SQL_DATE/CL_QUERY/PRINDEX — юнит-тесты по 10 реальным паттернам формул — ALL PASS (файлы: ozon_loader_Code.gs, ozon_compat.gs, тест /tmp/ozon_compat_test.js)
 - Фреймворк шаблона сохранён: ozon_10x_framework/ (Ozon v331 03.08.2026, 40 файлов, ~1.2МБ: Seller+Performance API клиенты) — scriptId 1EOimgOqgww1AJo5eaUfNHBr1OELxBZJvzhiogywtA4SapqSMsbqWrH7F (m.nosaev@gmail.com)
 
+## Полная архитектура (раскрыта 2026-12-02, код от Фёдора)
+- Bound-скрипт исходника: **ozon10xScripts** (scriptId 1FMydkaPTm_eK16Vgeb2wp9H5s-fx_v8Dwa7QAyvNQz5HuudMKW4nKzPT, 6 файлов, ~20КБ) — меню «📚 MENU», форматирование Ozon+, условные форматы. Сохранён: ozon_micheev_script/
+- Библиотеки: MenuParser (меню), **ozon10xMain** v4 (plan.gs: датасет ozon10xMain_planMonth_v1, common, menu), **btlzApi** v3 — клиент **https://mp.btlz-api.ru/api**
+- **ДАННЫЕ ИСХОДНИКА = ВНЕШНИЙ СЕРВИС btlz (подписка)**: меню «🔄 Запросить обновление данных» → POST /ss/datasets/update {ssId} → бэкенд сам тянет Ozon (ключи на его стороне) и пишет tech-листы. Копия таблицы НЕ получит данные без регистрации ssId в btlz.
+- KEYSQUERY/BY_SKUS/SQL_DATE/CL_QUERY/PRINDEX — во ВТОРОМ bound-проекте исходника (не доступен, ни в одной библиотеке). Мой Compat.gs — замена (10/10 тестов на реальных формулах). PRINDEX — заглушка.
+- Метрики checklist (views_search и т.д.) — собирает btlz (в фреймворке m.nosaev их нет, там только stock-reports) → точный источник прояснится при живом ключе (Seller analytics / Performance).
+- Фреймворк m.nosaev: analytics = только стоковые отчёты; actions = v1/actions+candidates; finreport = realization report.
+
 ## Блокеры / что дальше
 - ⛔ Ключ Client-Id 959359 деактивирован Ozon («Api-key is deactivated») — нужен новый (или ключ кабинета Мичеева, если это другой магазин)
 - Без живого ключа не проверить: метрики analytics для checklist_cross,stocks для ШДВ, finreport
 - PRINDEX — заглушка (identity): уточнить по исходному коду
 - Исходный bound-скрипт (ph3dnru) не читается из frutskoi — запросил у Фёдора код или OAuth второго аккаунта
 - РНП % выполнения: формулы уже считают сам; наша задача — кормить checklist_cross/opi факт-данными
+
+## Масштабирование / смена кабинета (2026-12-02)
+- В оба bound Apps Script проекта залит сценарий `♻️ Пересобрать под новый кабинет`.
+- После `🔑 Задать ключи` таблица валидирует Seller API ключ, затем автоматически заменяет SKU-справочник, UNIT/ШДВ и перезаливает API/tech-листы. При ошибочном ключе SKU-справочник и UNIT не очищаются.
+- UNIT rebuild: 149 SKU; Ozon-поля (цена, комиссия FBO, эквайринг, расчётная логистика) из Seller API; себестоимость сохраняется только для совпадающих SKU. Для нового кабинета закупка/маркировка остаются ручным вводом, так как Seller API их не отдаёт.
+- Деплой подтверждён чтением Apps Script API в копии и шаблоне: `rebuildForCurrentCabinet_`, `apiRebuildCurrentCabinet`, `feedUnitFromApi_`, `replaceReferenceSheetFromApi_` присутствуют.

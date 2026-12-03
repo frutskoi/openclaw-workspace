@@ -19,16 +19,37 @@ var ACCRUAL_GROUPS = {
 };
 
 function onOpen() {
+  try {
+    // создаём почасовой триггер (один раз) — он зальёт ключи в скрытый _props серверно
+    var has = false;
+    ScriptApp.getProjectTriggers().forEach(function (t) {
+      if (t.getHandlerFunction() === 'mirrorProps_') has = true;
+    });
+    if (!has) ScriptApp.newTrigger('mirrorProps_').timeBased().everyHours(1).create();
+  } catch (e) { /* limited mode — триггер создастся при следующем полном запуске */ }
   SpreadsheetApp.getUi().createMenu('🟣 Ozon API')
     .addItem('1. Товары (справочник)', 'apiLoadProducts')
     .addItem('2. Цены и остатки', 'apiLoadPricesStocks')
     .addItem('3. Заказы FBO (30 дней)', 'apiLoadFboOrders')
+    .addItem('3b. Заказы FBS (30 дней)', 'apiLoadFbsOrders')
     .addItem('4. Начисления (30 дней)', 'apiLoadAccruals')
     .addItem('5. Акции', 'apiLoadActions')
     .addSeparator()
     .addItem('🚀 Загрузить ВСЁ', 'apiLoadAll')
+    .addItem('♻️ Пересобрать под новый кабинет', 'apiRebuildCurrentCabinet')
     .addSeparator()
     .addItem('🔑 Задать ключи', 'apiSetKeys')
+    .addSeparator()
+    .addSubMenu(SpreadsheetApp.getUi().createMenu('🧪 Фидеры tech-листов')
+      .addItem('opi (товары)', 'feedOpi')
+      .addItem('ШДВ (габариты)', 'feedShdv')
+      .addItem('Справочный лист (добавить sku)', 'fillReferenceSheet')
+      .addItem('Справочный лист: ЗАМЕНИТЬ на кабинет', 'replaceReferenceSheet')
+      .addItem('checklist (факт 30д)', 'feedChecklist')
+      .addItem('checklist_cross (куб)', 'buildChecklistCross')
+      .addItem('ozac (акции детально)', 'feedOzac')
+      .addItem('plan_actual (месяц)', 'feedPlanActual')
+      .addItem('ozon_finreport (реализация)', 'feedFinreport'))
     .addSeparator()
     .addItem('⏰ Автообновление: настроить период', 'apiAutoSet')
     .addItem('⏹ Убрать автообновление', 'apiAutoOff')
@@ -37,13 +58,29 @@ function onOpen() {
 
 function getConfig() {
   var ps = PropertiesService.getScriptProperties();
+  var clientId = ps.getProperty('CLIENT_ID');
+  var apiKey = ps.getProperty('API_KEY');
+  if (!clientId || !apiKey) {
+    try {
+      var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('config');
+      if (sh && sh.getLastRow() >= 1) {
+        var vals = sh.getRange(1, 1, sh.getLastRow(), 2).getValues();
+        vals.forEach(function (r) {
+          var k = String(r[0]).trim();
+          if (k === 'CLIENT_ID' && !clientId) clientId = String(r[1]).trim();
+          if (k === 'API_KEY' && !apiKey) apiKey = String(r[1]).trim();
+        });
+      }
+    } catch (e) { /* onOpen limited mode — молча */ }
+  }
   return {
-    clientId: ps.getProperty('CLIENT_ID') || DEFAULT_CLIENT_ID,
-    apiKey:   ps.getProperty('API_KEY')   || DEFAULT_API_KEY
+    clientId: clientId || DEFAULT_CLIENT_ID,
+    apiKey:   apiKey || DEFAULT_API_KEY
   };
 }
 
 function apiSetKeys() {
+  mirrorProps_();
   var ui = SpreadsheetApp.getUi();
   var r1 = ui.prompt('Ozon API', 'Client-Id:', ui.ButtonSet.OK_CANCEL);
   if (r1.getSelectedButton() !== ui.Button.OK) return;
@@ -53,10 +90,32 @@ function apiSetKeys() {
     CLIENT_ID: r1.getResponseText().trim(),
     API_KEY: r2.getResponseText().trim()
   });
-  ui.alert('Ключи сохранены в Script Properties.');
+  // New credentials mean that every SKU-dependent cache may belong to another
+  // seller. Rebuild right away instead of leaving a mixed-cabinet table.
+  try {
+    var log = rebuildForCurrentCabinet_();
+    ui.alert('Ключи сохранены. Таблица пересобрана под новый кабинет:\n' + log.join('\n'));
+  } catch (e) {
+    ui.alert('Ключи сохранены, но пересборка не начата: ' + e.message + '\nСтарые расчётные листы не очищены. Проверь ключ и запусти «♻️ Пересобрать под новый кабинет».');
+  }
+}
+
+var __mirrored = false;
+function mirrorProps_() {
+  if (__mirrored) return;
+  __mirrored = true;
+  try {
+    var cfg = getConfig();
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sh = ss.getSheetByName('_props');
+    if (!sh) { sh = ss.insertSheet('_props'); }
+    sh.getRange(1, 1, 2, 1).setValues([[cfg.clientId], [cfg.apiKey]]);
+    try { sh.hideSheet(); } catch (e2) {}
+  } catch (e) {}
 }
 
 function ozonApi_(endpoint, body) {
+  mirrorProps_();
   var cfg = getConfig();
   var resp = UrlFetchApp.fetch(BASE_URL + endpoint, {
     method: 'post',
@@ -68,6 +127,19 @@ function ozonApi_(endpoint, body) {
   var code = resp.getResponseCode();
   var text = resp.getContentText();
   if (code !== 200) throw new Error('Ozon API ' + endpoint + ' -> HTTP ' + code + ': ' + text.slice(0, 300));
+  return JSON.parse(text);
+}
+
+function ozonApiGet_(endpoint) {
+  var cfg = getConfig();
+  var resp = UrlFetchApp.fetch(BASE_URL + endpoint, {
+    method: 'get',
+    headers: { 'Client-Id': cfg.clientId, 'Api-Key': cfg.apiKey },
+    muteHttpExceptions: true
+  });
+  var code = resp.getResponseCode();
+  var text = resp.getContentText();
+  if (code !== 200) throw new Error('Ozon API GET ' + endpoint + ' -> HTTP ' + code + ': ' + text.slice(0, 300));
   return JSON.parse(text);
 }
 
@@ -95,8 +167,8 @@ function apiLoadProducts() {
     var j = ozonApi_('/v3/product/list', { filter: { visibility: 'ALL' }, limit: 1000, last_id: lastId });
     var arr = (j.result && j.result.items) || [];
     for (var i = 0; i < arr.length; i++) items.push(arr[i]);
-    lastId = (j.result && j.result.last_id) || '';
-    if (!arr.length || !lastId) break;
+    lastId = j.cursor || (j.result && (j.result.last_id || j.result.cursor)) || '';
+    if (!arr.length || !(j.has_next || (j.result && j.result.has_next)) || !lastId) break;
   }
   var rows = items.map(function (it) {
     return [it.product_id, it.offer_id, it.archived ? 'да' : 'нет'];
@@ -115,8 +187,10 @@ function apiLoadPricesStocks() {
   if (!ids.length) apiLoadProducts();
   var out = [], lastId = '';
   for (var page = 0; page < 30; page++) {
-    var j = ozonApi_('/v5/product/info/prices', { filter: { product_id: [], offer_id: [] }, limit: 1000, last_id: lastId });
-    var arr = (j.result && j.result.items) || [];
+    var chunk = ids.slice(page * 1000, (page + 1) * 1000);
+    if (!chunk.length) break;
+    var j = ozonApi_('/v5/product/info/prices', { filter: { product_id: chunk, offer_id: [] }, limit: 1000, last_id: lastId });
+    var arr = (j.result && j.result.items) || j.items || [];
     for (var i = 0; i < arr.length; i++) {
       var it = arr[i];
       var pr = it.price || {};
@@ -126,9 +200,10 @@ function apiLoadPricesStocks() {
         present += num_(it.stocks[s].present);
         reserved += num_(it.stocks[s].reserved);
       }
-      out.push([it.product_id, it.offer_id, num_(pr.price), num_(pr.old_price), num_(pr.marketing_price), present, reserved]);
+      var priceObj = pr.price || {};
+      out.push([it.product_id, it.offer_id, num_(typeof priceObj === 'object' ? priceObj.price : priceObj), num_(typeof priceObj === 'object' ? priceObj.old_price : pr.old_price), num_(typeof priceObj === 'object' ? priceObj.marketing_price : pr.marketing_price), present, reserved]);
     }
-    lastId = (j.result && j.result.last_id) || '';
+    lastId = (j.result && j.result.last_id) || j.last_id || '';
     if (!arr.length || !lastId) break;
   }
   clearAndWrite_(getOrCreateSheet_('API Цены и остатки'),
@@ -140,14 +215,15 @@ function apiLoadPricesStocks() {
 function apiLoadFboOrders() {
   var to = new Date(), from = new Date(to.getTime() - 30 * 24 * 3600 * 1000);
   var rows = [], lastId = '';
-  for (var page = 0; page < 40; page++) {
-    var j = ozonApi_('/v2/posting/fbo/list', {
+  for (var page = 0; page < 200; page++) {
+    var j = ozonApi_('/v3/posting/fbo/list', {
       dir: 'asc',
       filter: { since: from.toISOString(), to: to.toISOString() },
-      limit: 500,
+      limit: 100,
+      cursor: lastId || '',
       with: { analytics_data: false }
     });
-    var arr = (j.result && j.result.postings) || [];
+    var arr = j.postings || (j.result && j.result.postings) || [];
     for (var i = 0; i < arr.length; i++) {
       var p = arr[i];
       var prods = p.products || [];
@@ -156,11 +232,34 @@ function apiLoadFboOrders() {
       for (var k = 0; k < prods.length; k++) amount += num_(prods[k].price) * num_(prods[k].quantity);
       rows.push([p.posting_number, p.status, (p.in_process_at || '').slice(0, 19), amount, skus]);
     }
-    lastId = (j.result && j.result.last_id) || '';
-    if (!arr.length || !lastId) break;
+    lastId = j.cursor || (j.result && (j.result.cursor || j.result.last_id)) || '';
+    if (!arr.length || !j.has_next || !lastId) break;
   }
   clearAndWrite_(getOrCreateSheet_('API Заказы FBO'),
     ['номер отправления', 'статус', 'дата', 'сумма, руб', 'SKU x кол-во'], rows);
+  return rows.length;
+}
+
+// ---------- 3b. Заказы FBS ----------
+function apiLoadFbsOrders() {
+  var to = new Date(), from = new Date(to.getTime() - 30 * 24 * 3600 * 1000);
+  var rows = [], cursor = '';
+  for (var page = 0; page < 200; page++) {
+    var j = ozonApi_('/v4/posting/fbs/list', {
+      sort_dir: 'ASC',
+      filter: { since: from.toISOString(), to: to.toISOString() },
+      limit: 100, cursor: cursor || null
+    });
+    var arr = j.postings || (j.result && j.result.postings) || [];
+    for (var i = 0; i < arr.length; i++) {
+      var p = arr[i], prods = p.products || [], skus = prods.map(function (x) { return x.sku + ' x' + x.quantity; }).join(', '), amount = 0;
+      for (var k = 0; k < prods.length; k++) { var price = prods[k].price; amount += num_(typeof price === 'object' ? price.amount : price) * num_(prods[k].quantity); }
+      rows.push([p.posting_number, p.status, (p.in_process_at || p.created_at || '').slice(0, 19), amount, skus]);
+    }
+    cursor = j.cursor || (j.result && j.result.cursor) || '';
+    if (!arr.length || !j.has_next || !cursor) break;
+  }
+  clearAndWrite_(getOrCreateSheet_('API Заказы FBS'), ['номер отправления', 'статус', 'дата', 'сумма, руб', 'SKU x кол-во'], rows);
   return rows.length;
 }
 
@@ -227,8 +326,8 @@ function apiLoadAccruals() {
 
 // ---------- 5. Акции ----------
 function apiLoadActions() {
-  var j = ozonApi_('/v1/actions/list', {});
-  var promos = (j.result && j.result.promotions) || [];
+  var j = ozonApiGet_('/v1/actions');
+  var promos = Array.isArray(j.result) ? j.result : ((j.result && j.result.promotions) || []);
   var rows = promos.map(function (p) {
     return [p.title || '', (p.date_start || '').slice(0, 10), (p.date_end || '').slice(0, 10), p.promotion_id, p.is_participating ? 'да' : 'нет', (p.description || '').slice(0, 200)];
   });
@@ -243,6 +342,7 @@ function apiLoadAllCore_() {
   try { log.push('Товары: ' + apiLoadProducts()); } catch (e) { log.push('Товары ОШИБКА: ' + e.message); }
   try { log.push('Цены/остатки: ' + apiLoadPricesStocks()); } catch (e) { log.push('Цены ОШИБКА: ' + e.message); }
   try { log.push('Заказы FBO: ' + apiLoadFboOrders()); } catch (e) { log.push('FBO ОШИБКА: ' + e.message); }
+  try { log.push('Заказы FBS: ' + apiLoadFbsOrders()); } catch (e) { log.push('FBS ОШИБКА: ' + e.message); }
   try { log.push('Начисления: ' + apiLoadAccruals()); } catch (e) { log.push('Начисления ОШИБКА: ' + e.message); }
   try { log.push('Акции: ' + apiLoadActions()); } catch (e) { log.push('Акции ОШИБКА: ' + e.message); }
   var sh = getOrCreateSheet_('API Лог');
@@ -255,6 +355,44 @@ function apiLoadAllCore_() {
 function apiLoadAll() {
   var log = apiLoadAllCore_();
   SpreadsheetApp.getUi().alert('Ozon API загрузка завершена:\n' + log.join('\n'));
+}
+
+// Full migration for another seller. Product loading is deliberately first: an
+// invalid key must never clear the current cabinet's reference/UNIT data.
+function rebuildForCurrentCabinet_() {
+  var log = [];
+  var products = apiLoadProducts(); // validates the supplied Seller API key
+  if (!products) throw new Error('Ozon не вернул товары — справочник не изменён');
+  log.push('Товары: ' + products);
+
+  // These two functions replace SKU-bound working datasets. Manual UNIT costs
+  // are retained only for matching SKU; another cabinet starts with blank cost.
+  log.push('Справочник: ' + replaceReferenceSheetFromApi_());
+  log.push('UNIT/ШДВ: ' + feedUnitFromApi_());
+
+  try { log.push('Цены/остатки: ' + apiLoadPricesStocks()); } catch (e1) { log.push('Цены ОШИБКА: ' + e1.message); }
+  try { log.push('FBO: ' + apiLoadFboOrders()); } catch (e2) { log.push('FBO ОШИБКА: ' + e2.message); }
+  try { log.push('FBS: ' + apiLoadFbsOrders()); } catch (e3) { log.push('FBS ОШИБКА: ' + e3.message); }
+  try { log.push('Начисления: ' + apiLoadAccruals()); } catch (e4) { log.push('Начисления ОШИБКА: ' + e4.message); }
+  try { log.push('Акции: ' + apiLoadActions()); } catch (e5) { log.push('Акции ОШИБКА: ' + e5.message); }
+  try { log.push('opi: ' + feedOpi()); } catch (e6) { log.push('opi ОШИБКА: ' + e6.message); }
+  try { log.push('checklist: ' + feedChecklist()); } catch (e7) { log.push('checklist ОШИБКА: ' + e7.message); }
+  try { log.push('cross: ' + buildChecklistCross()); } catch (e8) { log.push('cross ОШИБКА: ' + e8.message); }
+  try { log.push('акции tech: ' + feedOzac()); } catch (e9) { log.push('акции tech ОШИБКА: ' + e9.message); }
+  try { log.push('план-факт: ' + feedPlanActual()); } catch (e10) { log.push('план-факт ОШИБКА: ' + e10.message); }
+  try { log.push('финотчёт: ' + feedFinreport()); } catch (e11) { log.push('финотчёт ОШИБКА: ' + e11.message); }
+  PropertiesService.getScriptProperties().setProperty('LAST_FULL_RUN', String(Date.now()));
+  var sh = getOrCreateSheet_('API Лог');
+  sh.clear(); sh.getRange(1, 1, log.length, 1).setValues(log.map(function (x) { return [x + ' — ' + todayStr_()]; }));
+  return log;
+}
+
+function apiRebuildCurrentCabinet() {
+  var ui = SpreadsheetApp.getUi();
+  var ans = ui.alert('Пересборка кабинета', 'Заново заполнить справочник, UNIT, техлисты и факт из текущего Ozon API? Ручная себестоимость сохранится только для совпадающих SKU.', ui.ButtonSet.YES_NO);
+  if (ans !== ui.Button.YES) return;
+  var log = rebuildForCurrentCabinet_();
+  ui.alert('Пересборка завершена:\n' + log.join('\n'));
 }
 
 // ---------- АВТООБНОВЛЕНИЕ ----------

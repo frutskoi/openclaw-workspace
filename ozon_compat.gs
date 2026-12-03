@@ -235,3 +235,11 @@ function CL_QUERY(query, opt) {
 function PRINDEX(v) {
   return v;
 }
+
+/** Стабильный ключ строки ежедневной метрики. */
+function HASHDATESKU(date, sku) {
+  if (date === '' || date === null || date === undefined || sku === '' || sku === null || sku === undefined) return '';
+  var d = date;
+  if (Object.prototype.toString.call(date) === '[object Date]') d = Utilities.formatDate(date, 'UTC', 'yyyy-MM-dd');
+  return String(d).slice(0, 10) + '_' + String(sku);
+}
