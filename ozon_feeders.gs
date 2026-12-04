@@ -346,6 +346,14 @@ function feedChecklist() {
 
 // ---------- checklist_cross: куб sku x метрика x даты из checklist ----------
 function buildChecklistCross() {
+  // РНП formulas require a strict layout (text ISO dates in row 1, metric-major
+  // aligned SKU blocks). The interactive writer kept breaking that layout, so
+  // checklist_cross is now maintained exclusively by the server-side sync.
+  SpreadsheetApp.getUi().alert('Лист checklist_cross заполняется серверной синхронизацией автоматически. Этот пункт отключён, чтобы не ломать формат РНП.');
+  return 0;
+}
+
+function buildChecklistCrossLegacy() {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('checklist');
   if (!sh || sh.getLastRow() < 3) throw new Error('checklist пуст — сначала «🧪 checklist»');
   var lc = sh.getLastColumn();

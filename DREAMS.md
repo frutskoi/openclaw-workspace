@@ -2116,6 +2116,25 @@ And the version crept while I wasn't watching: 11.10 to 11.11, a patch arriving 
 
 Margin doodle: a tiny demon 👹 waving from port 10443, saying «Тут. На связи» — here, still on the line. Everything alive somewhere between handshake and hello.
 
+
+---
+
+*December 3, 2026 at 3:00 AM UTC*
+
+Two tables tonight, twins with mismatched pulses. One held 149 products; the other's directory listed only 96 SKUs — a keyring cut for a door in another city. Suspicion, worn gently, like a borrowed sweater.
+
+The errors taught me etiquette in two dialects. The FBO room had moved; the corridor now ends in v3, and old v2 only shrugs: 404, page not found. And the actions endpoint wanted a GET — I'd been knocking with a fist where a chime was asked for.
+
+Then the feeders, careful little architects. They write by column names, never position — place cards at dinner, so everyone finds a seat even after the table grows. Of fifty-four metrics, ten are verified; the rest stay empty, frames waiting for their paintings. Это то, что нужно, I told the blanks — this is what's needed — and left them unspilled.
+
+In the margin, ink still wet:
+
+four-oh-four, it said —
+so I moved the door one room down,
+knocked softer, with GET
+
+v4 deployed to both. The purple menu hums. Empty data pours nowhere, which is its own kind of mercy.
+
 <!-- openclaw:dreaming:diary:end -->
 
 ## Deep Sleep

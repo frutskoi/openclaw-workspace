@@ -359,32 +359,72 @@ function apiLoadAll() {
 
 // Full migration for another seller. Product loading is deliberately first: an
 // invalid key must never clear the current cabinet's reference/UNIT data.
+// Google Apps Script kills any execution after 6 minutes, so the light part
+// (products/reference/UNIT) runs now and the heavy loaders are chained in the
+// background: one phase per minute via rebuildQueueStep_.
+var REBUILD_PHASES = [
+  { name: 'Цены/остатки', fn: 'apiLoadPricesStocks' },
+  { name: 'Заказы FBO', fn: 'apiLoadFboOrders' },
+  { name: 'Заказы FBS', fn: 'apiLoadFbsOrders' },
+  { name: 'Начисления', fn: 'apiLoadAccruals' },
+  { name: 'Акции', fn: 'apiLoadActions' },
+  { name: 'opi', fn: 'feedOpi' },
+  { name: 'checklist', fn: 'feedChecklist' },
+  { name: 'checklist_cross', fn: 'buildChecklistCross' },
+  { name: 'ozac', fn: 'feedOzac' },
+  { name: 'plan_actual', fn: 'feedPlanActual' },
+  { name: 'финотчёт', fn: 'feedFinreport' }
+];
+
 function rebuildForCurrentCabinet_() {
   var log = [];
   var products = apiLoadProducts(); // validates the supplied Seller API key
   if (!products) throw new Error('Ozon не вернул товары — справочник не изменён');
   log.push('Товары: ' + products);
 
-  // These two functions replace SKU-bound working datasets. Manual UNIT costs
-  // are retained only for matching SKU; another cabinet starts with blank cost.
   log.push('Справочник: ' + replaceReferenceSheetFromApi_());
   log.push('UNIT/ШДВ: ' + feedUnitFromApi_());
 
-  try { log.push('Цены/остатки: ' + apiLoadPricesStocks()); } catch (e1) { log.push('Цены ОШИБКА: ' + e1.message); }
-  try { log.push('FBO: ' + apiLoadFboOrders()); } catch (e2) { log.push('FBO ОШИБКА: ' + e2.message); }
-  try { log.push('FBS: ' + apiLoadFbsOrders()); } catch (e3) { log.push('FBS ОШИБКА: ' + e3.message); }
-  try { log.push('Начисления: ' + apiLoadAccruals()); } catch (e4) { log.push('Начисления ОШИБКА: ' + e4.message); }
-  try { log.push('Акции: ' + apiLoadActions()); } catch (e5) { log.push('Акции ОШИБКА: ' + e5.message); }
-  try { log.push('opi: ' + feedOpi()); } catch (e6) { log.push('opi ОШИБКА: ' + e6.message); }
-  try { log.push('checklist: ' + feedChecklist()); } catch (e7) { log.push('checklist ОШИБКА: ' + e7.message); }
-  try { log.push('cross: ' + buildChecklistCross()); } catch (e8) { log.push('cross ОШИБКА: ' + e8.message); }
-  try { log.push('акции tech: ' + feedOzac()); } catch (e9) { log.push('акции tech ОШИБКА: ' + e9.message); }
-  try { log.push('план-факт: ' + feedPlanActual()); } catch (e10) { log.push('план-факт ОШИБКА: ' + e10.message); }
-  try { log.push('финотчёт: ' + feedFinreport()); } catch (e11) { log.push('финотчёт ОШИБКА: ' + e11.message); }
-  PropertiesService.getScriptProperties().setProperty('LAST_FULL_RUN', String(Date.now()));
-  var sh = getOrCreateSheet_('API Лог');
-  sh.clear(); sh.getRange(1, 1, log.length, 1).setValues(log.map(function (x) { return [x + ' — ' + todayStr_()]; }));
+  startRebuildQueue_();
+  log.push('Остальные 11 блоков идут в фоне (по ~1 в минуту) — прогресс в «API Лог»');
   return log;
+}
+
+function startRebuildQueue_() {
+  var ps = PropertiesService.getScriptProperties();
+  ps.setProperty('REBUILD_QUEUE', JSON.stringify(REBUILD_PHASES));
+  var has = false;
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'rebuildQueueStep_') has = true;
+  });
+  if (!has) ScriptApp.newTrigger('rebuildQueueStep_').timeBased().everyMinutes(1).create();
+}
+
+function stopRebuildTrigger_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'rebuildQueueStep_') ScriptApp.deleteTrigger(t);
+  });
+}
+
+function rebuildQueueStep_() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  var ps = PropertiesService.getScriptProperties();
+  var raw = ps.getProperty('REBUILD_QUEUE');
+  if (!raw) { stopRebuildTrigger_(); return; }
+  var queue = JSON.parse(raw);
+  if (!queue.length) {
+    ps.deleteProperty('REBUILD_QUEUE');
+    stopRebuildTrigger_();
+    getOrCreateSheet_('API Лог').appendRow(['Пересборка завершена — ' + todayStr_()]);
+    return;
+  }
+  var step = queue.shift();
+  ps.setProperty('REBUILD_QUEUE', JSON.stringify(queue));
+  var line = step.name;
+  try { line += ': ' + globalThis[step.fn](); }
+  catch (e) { line += ' ОШИБКА: ' + e.message; }
+  getOrCreateSheet_('API Лог').appendRow([line + ' — ' + todayStr_()]);
 }
 
 function apiRebuildCurrentCabinet() {

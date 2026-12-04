@@ -288,27 +288,25 @@ for (d, sku) in allkeys:
     chk.append(row)
 print('checklist:', sync_checklist(chk, checklist_header), flush=True)
 
-metrics = ['orders_sum_rub','orders_count','adv_sum','adv_percent','stocks','fbo_orders_count']
-dates = sorted(set(k[0] for k in allkeys))
-skus = sorted(set(k[1] for k in allkeys))
-cube = {}
+# РНП data layer: raw facts go into the oz_base table (sku|date|metric|value),
+# then one builder generates checklist_cross / rnp_tech / ПЛАН Декабрь under the
+# strict contract (numeric SKU, text ISO dates, aligned metric-major blocks).
+fresh = {}
 for (d, sku) in allkeys:
     o = orders.get((d, sku), [0,0,0,0])
     a = adv.get((d, sku), 0)
-    vals = {'orders_sum_rub': o[0], 'orders_count': o[1], 'adv_sum': a, 'adv_percent': (round(a/o[0]*10000)/10000 if o[0] else ''), 'stocks': (prices.get('stocks_' + str(sku), '') if d == today.isoformat() else ''), 'fbo_orders_count': (o[1] if (d, sku) in fbo_order_keys else '')}
-    for m in metrics:
-        if vals[m] != '' and vals[m] != 0:
-            cube.setdefault((sku,m), {})[d] = vals[m]
-if dates:
-    q = chr(39) + 'checklist_cross' + chr(39)
-    ss.spreadsheets().values().clear(spreadsheetId=COPY, range=q + '!C1:ZZ1').execute()
-    ss.spreadsheets().values().update(spreadsheetId=COPY, range=q + '!C1', valueInputOption='RAW', body={'values': [dates]}).execute()
-    lr = len(ss.spreadsheets().values().get(spreadsheetId=COPY, range=q + '!A3:A').execute().get('values', []))
-    if lr: ss.spreadsheets().values().clear(spreadsheetId=COPY, range=q + '!A3:ZZZ').execute()
-    cross_rows = [[sku, m] + [cube[(sku,m)].get(d,'') for d in dates] for (sku,m) in cube]
-    if cross_rows:
-        ss.spreadsheets().values().update(spreadsheetId=COPY, range=q + '!A3', valueInputOption='RAW', body={'values': cross_rows}).execute()
-    print('cross:', len(cross_rows), flush=True)
+    vals = {'orders_sum_rub': o[0], 'orders_count': o[1], 'adv_sum': a,
+            'adv_percent': (round(a/o[0]*10000)/10000 if o[0] else None),
+            'stocks': (prices.get('stocks_' + str(sku), '') if d == today.isoformat() else None),
+            'fbo_orders_count': (o[1] if (d, sku) in fbo_order_keys else None)}
+    for key, v in vals.items():
+        if v not in ('', None) and v != 0:
+            fresh[(int(sku), d, key)] = float(v)
+sys.path.insert(0, '/home/clawd/.openclaw/workspace')
+import ozon_base_build
+n_base = ozon_base_build.upsert_recent(ss, fresh)
+_sku, _rows, _last = ozon_base_build.build_views(ss, ozon_base_build.read_base(ss))
+print('base rows:', n_base, 'cross rows:', _rows, 'last:', _last, flush=True)
 
 opi_rows = []
 for it in info.values():
