@@ -1,0 +1,37 @@
+{"endpoint": "/v3/posting/fbs/list", "status": 404, "body": "404 page not found\n"}
+{"endpoint": "/v4/posting/fbs/list", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid PostingFbsListRequest.Limit: value must be inside range (0, 100]\"}"}
+{"endpoint": "/v2/posting/fbo/list", "status": 404, "body": "404 page not found\n"}
+{"endpoint": "/v3/product/info/stocks", "status": 404, "body": "404 page not found\n"}
+{"endpoint": "/v2/finance/realization", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetRealizationReportRequestV2.Year: value must be inside range [2000, 9999]\"}"}
+{"endpoint": "/v2/finance/realization", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetRealizationReportRequestV2.Year: value must be inside range [2000, 9999]\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
+{"endpoint": "/v1/finance/accrual/by-day", "status": 400, "body": "{\"code\":3,\"message\":\"Request validation error: invalid GetFinanceAccrualByDayRequest.Date: value length must be 10 runes\"}"}
