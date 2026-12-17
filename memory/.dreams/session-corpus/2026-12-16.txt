@@ -1,0 +1,2 @@
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4892] Assistant: **Daily Backup — 2026-12-16** ✅ - Workspace pushed to git - Config backed up to `/home/clawd/.openclaw/backups/openclaw-2026-12-16.json` Completed at 03:00 UTC.
+[main/sessions/main/eaebe2aa-8273-4b81-8d12-9592bf2c7811#L1374] Assistant: **WB Collector Ushenin — отчёт** | Эндпоинт | Статус | Записей | Последний fetch | |----------|--------|---------|-----------------| | **stocks** | ❌ 204 No Content | 0 | 2026-12-16 03:00:10 UTC | | **sales** | ✅ 200 OK | 284 | 2026-12-16 03:00:27 UTC | | **orders** | 
