@@ -1,1 +1,46 @@
 [main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4947] Assistant: [daily-backup] Automation "daily-backup" failed 2 times in a row Cause: format OpenClaw couldn't confirm whether a message was delivered. Run started: 2026-12-21 03:00 UTC
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L2] User: что за херня?
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L10] User: /model
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L11] Assistant: Current: nvidia/nvidia/nemotron-3-ultra-550b-a55b Think: medium (change with /think <level>) Tap below to select a model, or use: /model <provider/model> -s for this session only /model <provider/model> -a to update this agent's default /model <provider/model> -g to up
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L12] User: /model
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L13] Assistant: Some models could not be refreshed. You can still choose from the available models. Select a provider: OpenAI: Unavailable. Run /models again or choose another model. NVIDIA (3), OpenAI (4) Z.AI (3)
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L14] User: /model zai 1
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L15] Assistant: Some models could not be refreshed. You can still choose from the available models. Models (Z.AI · 🔑 api-key (zai:default)) — 3 available Selecting a model also applies its configured runtime. GLM-5.2 GLM-5.3 GLM-5.3-Flash << Back
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L16] User: /model zai/glm-5.3-flash
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L17] Assistant: ✅ Model changed to zai/glm-5.3-flash Session-only model selection. Runtime set to openclaw. The agent default in openclaw.json is unchanged. This chat keeps the model selection across /new and /reset; use /model default -s to clear the session model selection.
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L18] User: почему не работает прокси?
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L25] User: /model
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L26] Assistant: Current: zai/glm-5.3-flash Think: low (change with /think <level>) Tap below to select a model, or use: /model <provider/model> -s for this session only /model <provider/model> -a to update this agent's default /model <provider/model> -g to update the global default /m
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L27] User: /model
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L28] Assistant: Some models could not be refreshed. You can still choose from the available models. Select a provider: OpenAI: Unavailable. Run /models again or choose another model. Z.AI: Temporarily unavailable. Try again later or choose another model. NVIDIA (3), OpenAI (4) Z.AI (3
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L29] User: /model nvidia 1
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4948] User: почему не работает прокси?
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4955] User: почему не работает прокси?
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4961] User: что с прокси поделюченнием и почему оно не работает? почему маршрутизация умерла? что с памятью?
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4965] User: что сломалось и почему не работает, задача что бы трафик рф шел через стандартные интеренет а не РФ шел через сервер у тебя
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4969] User: Что не работает? <file name="report.zip" mime="application/zip"> [Unsupported document format: application/zip. The approved local file path is on the next line. Its text is not extracted automatically. Read the file yourself with your tools before answering; do not ask the
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4974] User: /model
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4975] Assistant: Current: nvidia/nvidia/nemotron-3-ultra-550b-a55b Think: medium (change with /think <level>) Tap below to select a model, or use: /model <provider/model> -s for this session only /model <provider/model> -a to update this agent's default /model <provider/model> -g to up
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4976] User: /model
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4977] Assistant: Some models could not be refreshed. You can still choose from the available models. Select a provider: OpenAI: Unavailable. Run /models again or choose another model. NVIDIA (3), OpenAI (4) Z.AI (3)
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4978] User: /model nvidia 1
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4979] Assistant: Some models could not be refreshed. You can still choose from the available models. Models (NVIDIA · 🔑 api-key (nvidia:manual)) — 3 available Selecting a model also applies its configured runtime. Nemotron 3 Ultra 550B ✓ Nemotron 3.5 Lightning 30B Nemotron 3.5 Super V
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4980] User: /model nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4981] Assistant: ✅ Model changed to nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b Session-only model selection. Runtime set to openclaw. The agent default in openclaw.json is unchanged. This chat keeps the model selection across /new and /reset; use /model default -s to clear the sessi
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4982] User: что не работает и почему? <file name="report---92f42051-75e5-497c-8459-1cbd4f750782.zip" mime="application/zip"> [Unsupported document format: application/zip. The approved local file path is on the next line. Its text is not extracted automatically. Read the file yourself 
+[main/sessions/main/b9e562d5-946f-4657-8f79-bbaf5de769bb#L4993] Assistant: Let me extract the key diagnostic files from the report to understand what's broken.
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L30] Assistant: Some models could not be refreshed. You can still choose from the available models. Models (NVIDIA · 🔑 api-key (nvidia:manual)) — 3 available Selecting a model also applies its configured runtime. Nemotron 3 Ultra 550B Nemotron 3.5 Lightning 30B Nemotron 3.5 Super VL 
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L31] User: /model nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L32] Assistant: ✅ Model changed to nvidia/nvidia/nemotron-3.5-lightning-30b-a3b Session-only model selection. Runtime set to openclaw. The agent default in openclaw.json is unchanged. This chat keeps the model selection across /new and /reset; use /model default -s to clear the sessio
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L38] Assistant: Что имеешь в виду «тут»? 😄 Если про прокси — смотрю логи, помогаю разобраться. Если про модель — уже активна (немотрон‑лайт 30b). Если про что-то другое — всегда рад ответить, спрашивай!
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L40] User: /model
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L41] Assistant: Current: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b Think: medium (change with /think <level>) Tap below to select a model, or use: /model <provider/model> -s for this session only /model <provider/model> -a to update this agent's default /model <provider/model> -g t
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L42] User: /model
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L43] Assistant: Some models could not be refreshed. You can still choose from the available models. Select a provider: OpenAI: Unavailable. Run /models again or choose another model. Z.AI: Temporarily unavailable. Try again later or choose another model. NVIDIA (3), OpenAI (4) Z.AI (3
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L44] User: /model nvidia 1
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L45] Assistant: Some models could not be refreshed. You can still choose from the available models. Models (NVIDIA · 🔑 api-key (nvidia:manual)) — 3 available Selecting a model also applies its configured runtime. Nemotron 3 Ultra 550B Nemotron 3.5 Lightning 30B ✓ Nemotron 3.5 Super V
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L46] User: /model nvidia/nvidia/nemotron-3-ultra-550b-a55b
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L47] Assistant: ✅ Model reset to default Session model selection cleared. Compatible auth profile retained. Runtime set to openclaw from configured policy. New replies use the agent's configured default.
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L48] User: что с прокси?
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L55] User: /model
+[main/sessions/main/f30efe00-01c2-43fc-be34-eedcd4ae2610#L56] Assistant: Current: nvidia/nvidia/nemotron-3-ultra-550b-a55b Think: medium (change with /think <level>) Tap below to select a model, or use: /model <provider/model> -s for this session only /model <provider/model> -a to update this agent's default /model <provider/model> -g to up
